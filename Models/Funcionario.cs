@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace trabalho_api.Models
 {
@@ -25,6 +26,8 @@ namespace trabalho_api.Models
 
         [ForeignKey("Empresa")]
         public int EmpresaId { get; set; }
+
+        [JsonIgnore] // evitar erros de consulta e cadastro
         public Empresa? Empresa { get; set; }
     }
 }
