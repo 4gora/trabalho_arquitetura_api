@@ -18,7 +18,7 @@ namespace trabalho_api.Models
 
         [Required]
         [StringLength(200)]
-        public string? Endereço { get; set; }
+        public string? Endereco { get; set; }
 
         public bool Ativa { get; set; } = true;
 
