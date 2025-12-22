@@ -7,14 +7,17 @@ namespace trabalho_api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    // Controller responsável pelas operações da empresa
     public class EmpresasController : ControllerBase
     {
         private readonly AppDbContext _context;
+        // Contexto do banco de dados
 
         public EmpresasController(AppDbContext context)
         {
             _context = context;
         }
+        // Construtor do controller que recebe o contexto do banco de dados
 
         // GET: api/empresas
         [HttpGet]
@@ -64,6 +67,7 @@ namespace trabalho_api.Controllers
 
             return CreatedAtAction(nameof(GetEmpresa), new { id = empresa.Id }, empresa);
         }
+        // Cadastra uma nova empresa
 
         // PUT: api/empresas/Id
         [HttpPut("{id:int}")]
@@ -93,8 +97,11 @@ namespace trabalho_api.Controllers
 
             return NoContent();
         }
+        // Atualiza os dados de uma empresa existente
 
         // DELETE: api/empresas/Id
+        // Remove uma empresa do banco de dados
+
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteEmpresa(int id)
         {

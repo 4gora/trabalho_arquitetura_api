@@ -40,9 +40,9 @@ namespace trabalho_api.Controllers
             var funcionario = await _context.Funcionarios.FindAsync(id);
 
             if (funcionario == null)
-                return NotFound(new { message = "Funcionário não encontrado." });
+                return NotFound(new { message = "funcionario não encontrado." });
 
-            // Busca a empresa do funcionário
+            // Busca a empresa do funcionario
             funcionario.Empresa = await _context.Empresas.FindAsync(funcionario.EmpresaId);
 
             return funcionario;
@@ -89,10 +89,9 @@ namespace trabalho_api.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                // Verifica se o funcionario existe
                 var existe = await _context.Funcionarios.FindAsync(id);
                 if (existe == null)
-                    return NotFound(new { message = "Funcionário não encontrado para atualização." });
+                    return NotFound(new { message = "funcionario não encontrado para atualização." });
 
                 throw;
             }
@@ -107,7 +106,7 @@ namespace trabalho_api.Controllers
             var funcionario = await _context.Funcionarios.FindAsync(id);
 
             if (funcionario == null)
-                return NotFound(new { message = "Funcionário não encontrado para exclusão." });
+                return NotFound(new { message = "funcionario não encontrado para exclusão." });
 
             _context.Funcionarios.Remove(funcionario);
             await _context.SaveChangesAsync();
