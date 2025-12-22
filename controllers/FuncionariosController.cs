@@ -20,21 +20,30 @@ namespace trabalho_api.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Funcionario>>> GetFuncionarios()
         {
-            return await _context.Funcionarios
-                .Include(f => f.Empresa)
-                .ToListAsync();
+            // busca todos os funcionarios
+            var funcionarios = await _context.Funcionarios.ToListAsync();
+
+            // Para cada funcionario, busca a empresa manualmente
+            foreach (var funcionario in funcionarios)
+            {
+                funcionario.Empresa = await _context.Empresas.FindAsync(funcionario.EmpresaId);
+            }
+
+            return funcionarios;
         }
 
-        // GET: api/funcionarios/5
+        // GET: api/funcionarios/Id
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Funcionario>> GetFuncionario(int id)
         {
-            var funcionario = await _context.Funcionarios
-                .Include(f => f.Empresa)
-                .FirstOrDefaultAsync(f => f.Id == id);
+            // Busca o funcionario pelo id
+            var funcionario = await _context.Funcionarios.FindAsync(id);
 
             if (funcionario == null)
                 return NotFound(new { message = "Funcionário não encontrado." });
+
+            // Busca a empresa do funcionário
+            funcionario.Empresa = await _context.Empresas.FindAsync(funcionario.EmpresaId);
 
             return funcionario;
         }
@@ -46,10 +55,9 @@ namespace trabalho_api.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var empresaExiste = await _context.Empresas
-                .AnyAsync(e => e.Id == funcionario.EmpresaId);
-
-            if (!empresaExiste)
+            // Verifica se a empresa existe
+            var empresa = await _context.Empresas.FindAsync(funcionario.EmpresaId);
+            if (empresa == null)
                 return BadRequest(new { message = "EmpresaId inválido: empresa não encontrada." });
 
             _context.Funcionarios.Add(funcionario);
@@ -58,7 +66,7 @@ namespace trabalho_api.Controllers
             return CreatedAtAction(nameof(GetFuncionario), new { id = funcionario.Id }, funcionario);
         }
 
-        // PUT: api/funcionarios/5
+        // PUT: api/funcionarios/Id
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutFuncionario(int id, Funcionario funcionario)
         {
@@ -68,10 +76,9 @@ namespace trabalho_api.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var empresaExiste = await _context.Empresas
-                .AnyAsync(e => e.Id == funcionario.EmpresaId);
-
-            if (!empresaExiste)
+            // Verifica se a empresa existe
+            var empresa = await _context.Empresas.FindAsync(funcionario.EmpresaId);
+            if (empresa == null)
                 return BadRequest(new { message = "EmpresaId inválido: empresa não encontrada." });
 
             _context.Entry(funcionario).State = EntityState.Modified;
@@ -82,8 +89,9 @@ namespace trabalho_api.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                var existe = await _context.Funcionarios.AnyAsync(f => f.Id == id);
-                if (!existe)
+                // Verifica se o funcionario existe
+                var existe = await _context.Funcionarios.FindAsync(id);
+                if (existe == null)
                     return NotFound(new { message = "Funcionário não encontrado para atualização." });
 
                 throw;
@@ -92,7 +100,7 @@ namespace trabalho_api.Controllers
             return NoContent();
         }
 
-        // DELETE: api/funcionarios/5
+        // DELETE: api/funcionarios/Id
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteFuncionario(int id)
         {

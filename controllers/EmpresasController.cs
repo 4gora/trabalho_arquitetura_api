@@ -20,21 +20,34 @@ namespace trabalho_api.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Empresa>>> GetEmpresas()
         {
-            return await _context.Empresas
-                .Include(e => e.Funcionarios)
-                .ToListAsync();
+            // Busca todas as empresas
+            var empresas = await _context.Empresas.ToListAsync();
+
+            // Para cada empresa, busca os funcionarios manualmente
+            foreach (var empresa in empresas)
+            {
+                empresa.Funcionarios = await _context.Funcionarios
+                    .Where(f => f.EmpresaId == empresa.Id)
+                    .ToListAsync();
+            }
+
+            return empresas;
         }
 
-        // GET: api/empresas/5
+        // GET: api/empresas/Id
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Empresa>> GetEmpresa(int id)
         {
-            var empresa = await _context.Empresas
-                .Include(e => e.Funcionarios)
-                .FirstOrDefaultAsync(e => e.Id == id);
+            // Busca a empresa pelo id
+            var empresa = await _context.Empresas.FindAsync(id);
 
             if (empresa == null)
                 return NotFound(new { message = "Empresa não encontrada." });
+
+            // Busca os funcionarios da empresa manualmente
+            empresa.Funcionarios = await _context.Funcionarios
+                .Where(f => f.EmpresaId == empresa.Id)
+                .ToListAsync();
 
             return empresa;
         }
@@ -52,7 +65,7 @@ namespace trabalho_api.Controllers
             return CreatedAtAction(nameof(GetEmpresa), new { id = empresa.Id }, empresa);
         }
 
-        // PUT: api/empresas/5
+        // PUT: api/empresas/Id
         [HttpPut("{id:int}")]
         public async Task<IActionResult> PutEmpresa(int id, Empresa empresa)
         {
@@ -70,8 +83,9 @@ namespace trabalho_api.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                var exists = await _context.Empresas.AnyAsync(e => e.Id == id);
-                if (!exists)
+                // Verifica se a empresa existe
+                var exists = await _context.Empresas.FindAsync(id);
+                if (exists == null)
                     return NotFound(new { message = "Empresa não encontrada para atualização." });
 
                 throw;
@@ -80,7 +94,7 @@ namespace trabalho_api.Controllers
             return NoContent();
         }
 
-        // DELETE: api/empresas/5
+        // DELETE: api/empresas/Id
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteEmpresa(int id)
         {
