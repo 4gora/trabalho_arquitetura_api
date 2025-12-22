@@ -2,24 +2,16 @@
 
 ## Descrição
 
-API REST desenvolvida em C# com ASP.NET Core Web API para gerenciar cadastro, consulta, atualização e exclusão de informações sobre **empresas** e **funcionários**. O projeto segue padrões de arquitetura em camadas (MVC/DDD), utiliza Entity Framework Core como ORM e MySQL como banco de dados persistente.
+API REST desenvolvida em C# com ASP.NET Core Web API para gerenciar cadastro, consulta, atualização e exclusão de informações sobre **empresas** e **funcionários**.
 
 ## Pré-requisitos
 
-Antes de iniciar, certifique-se de ter instalado:
+- **.NET SDK 8.0** ou superior  
 
-- **.NET SDK 9.0** ou superior  
-  - [Download](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)  
-  - Verificar instalação: `dotnet --version`
+- **Docker**  
+- **Git** - [Link do repositório](https://github.com/4gora/trabalho_arquitetura_api)
 
-- **Docker e Docker Compose**  
-  - [Download Docker Desktop](https://www.docker.com/products/docker-desktop)  
-  - Verificar instalação: `docker --version`
-
-- **Git** (opcional, para clonar o repositório)  
-  - [Download](https://git-scm.com/)
-
-- **DBeaver ou cliente MySQL** (opcional, para visualizar dados no banco)
+- **DBeaver ou MySQL Workbench** (opcional, para visualizar dados no banco)
 
 ## Instalação e Configuração
 
@@ -32,7 +24,7 @@ cd trabalho_arquitetura_api
 
 ### 2. Subir o container MySQL
 
-Execute o comando a seguir para criar e iniciar um container MySQL com os dados pré-configurados:
+O comando a seguir é usado para criar e iniciar o container Docker:
 
 ```bash
 docker volume create trabalho_api_mysql
@@ -62,7 +54,10 @@ Ou
 docker ps -a
 ```
 
-Procure por `trabalho_api_mysql` com STATUS "Up …".
+O Container a ser iniciado é o seguinte:
+```
+trabalho_api_mysql
+```
 
 ### 3. Restaurar pacotes NuGet
 
@@ -73,7 +68,7 @@ cd trabalho_api
 dotnet restore
 ```
 
-### 4. Aplicar migrations e criar o schema do banco
+### 4. Aplicar migrations e criar o banco de dados
 
 Com o container MySQL rodando:
 
@@ -89,25 +84,21 @@ Este comando cria automaticamente as tabelas `Empresas` e `Funcionarios` no banc
 dotnet run
 ```
 
-A aplicação iniciará e exibirá no console:
+A aplicação iniciará e exibirá no console a porta para acessar o Swagger UI.
 
-```text
-Now listening on: http://localhost:5033
-```
+**A porta pode variar, mas geralmente é a `5033`.**
 
-(A porta pode variar; observe a saída do terminal.)
 
 ## Uso da API
 
 ### Acessar o Swagger
 
-Abra no navegador:
+Abra no navegador o local informado no console para acessar a interface do Swagger:
 
 ```text
 http://localhost:5033/swagger
 ```
 
-O Swagger fornece uma interface interativa para testar todos os endpoints.
 
 ### Endpoints Principais
 
@@ -124,7 +115,7 @@ O Swagger fornece uma interface interativa para testar todos os endpoints.
 ```json
 {
   "nome": "Centro Universitário Internacional UNINTER",
-  "cnpj": "12.345.678/0001-99",
+  "cnpj": "00000000000",
   "endereco": "Rua das Flores, 123",
   "ativa": true
 }
@@ -152,49 +143,9 @@ O Swagger fornece uma interface interativa para testar todos os endpoints.
 
 **Observação:** O campo `empresaId` deve apontar para uma empresa que existe no banco.
 
-## Estrutura do Projeto
-
-```
-trabalho_api/
-├── trabalho_api/
-│   ├── Controllers/
-│   │   ├── EmpresasController.cs
-│   │   └── FuncionariosController.cs
-│   ├── Models/
-│   │   ├── Empresa.cs
-│   │   └── Funcionario.cs
-│   ├── Data/
-│   │   └── AppDbContext.cs
-│   ├── Migrations/
-│   │   └── [arquivos de migration automáticos]
-│   ├── Program.cs
-│   ├── appsettings.json
-│   ├── trabalho_api.csproj
-│   └── NuGet.Config
-├── README.md
-└── [outros arquivos]
-```
-
-## Tecnologias Utilizadas
-
-| Componente | Tecnologia | Versão |
-|-----------|-----------|---------|
-| Linguagem | C# | .NET 9 |
-| Framework | ASP.NET Core Web API | 9.0.0 |
-| ORM | Entity Framework Core | 9.0.0 |
-| Banco de Dados | MySQL | Latest (Docker) |
-| Documentação | Swagger/Swashbuckle | 6.6.2 |
-| Containerização | Docker | Latest |
-
-## Padrões de Desenvolvimento
-
-- **Arquitetura em Camadas**: Separação clara entre Models, Controllers e Data.
-- **MVC/DDD**: Controllers lidam com requisições, Models definem entidades e relacionamentos, DbContext gerencia persistência.
-- **REST**: Endpoints seguem convenções HTTP (GET, POST, PUT, DELETE).
-- **Data Annotations**: Validação de dados usando atributos (`[Required]`, `[StringLength]`, `[Range]`).
-- **Tratamento de Erros**: Mensagens claras em respostas 400, 404 e 500.
-
 ## Solução de Problemas
+
+#### Possíveis soluções de alguns erros que tive durante o desenvolvimento:
 
 ### Erro: "Table 'trabalho_api_db.Empresas' doesn't exist"
 
@@ -207,14 +158,14 @@ dotnet ef database update
 
 ### Erro: "Unable to connect to any of the specified MySQL hosts"
 
-**Causa:** O container MySQL não está rodando ou a connection string está incorreta.
+**Causa:** O container MySQL não foi iniciado ou a connection string está incorreta.
 
 **Verificação:**
 ```bash
 docker ps | grep trabalho_api_mysql
 ```
 
-Se não aparecer, suba o container novamente com o comando listado em "Subir o container MySQL".
+Se não aparecer, tente subir o container novamente com o comando listado em "Subir o container MySQL".
 
 ### Erro: "dotnet-ef not found"
 
@@ -223,11 +174,6 @@ Se não aparecer, suba o container novamente com o comando listado em "Subir o c
 **Solução (Linux/Mac):**
 ```bash
 export PATH="$PATH:$HOME/.dotnet/tools"
-source ~/.bashrc  # ou ~/.zshrc se usar zsh
+source ~/.bashrc
 dotnet ef --version
 ```
-
----
-
-**Data:** Dezembro de 2025  
-**Versão:** 1.0
